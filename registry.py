@@ -23,7 +23,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-BASE = "https://schemas.henri.cprima.net/"
+BASE = "https://schemas.henri.cpmforge.de/"
 PLACE = re.compile(r"[a-z]+(-[a-z]+)*/[a-z]+(-[a-z]+)*/\d+\.\d+\.\d+/schema\.json")
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "site"

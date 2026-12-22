@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.henri.cprima.net/workspace/instance/0.0.1/schema.json",
+  "$id": "https://schemas.henri.cpmforge.de/workspace/instance/0.0.1/schema.json",
   "title": "henri workspace instance (version 0.0.1)",
   "description": "The file .henri/instance.json of a workspace instance. It holds what is true on one computer only: which definition the instance belongs to, and which checkout is used for each repository. The portable definition has its own schema.",
   "$ref": "#/$defs/workspaceInstance",

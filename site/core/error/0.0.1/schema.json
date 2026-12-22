@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.henri.cprima.net/core/error/0.0.1/schema.json",
+  "$id": "https://schemas.henri.cpmforge.de/core/error/0.0.1/schema.json",
   "title": "henri error report",
   "description": "Printed with --json by any command that cannot do what was asked. The exit code is 2.",
   "type": "object",

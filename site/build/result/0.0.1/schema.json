@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.henri.cprima.net/build/result/0.0.1/schema.json",
+  "$id": "https://schemas.henri.cpmforge.de/build/result/0.0.1/schema.json",
   "title": "henri build result",
   "description": "Printed by \"henri build --json\", when it worked and when it failed.",
   "type": "object",

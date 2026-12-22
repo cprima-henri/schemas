@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.henri.cprima.net/config/report/0.0.1/schema.json",
+  "$id": "https://schemas.henri.cpmforge.de/config/report/0.0.1/schema.json",
   "title": "henri configuration report",
   "description": "Printed by \"henri config show --json\".",
   "type": "object",

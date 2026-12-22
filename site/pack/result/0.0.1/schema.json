@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.henri.cprima.net/pack/result/0.0.1/schema.json",
+  "$id": "https://schemas.henri.cpmforge.de/pack/result/0.0.1/schema.json",
   "title": "henri pack result",
   "description": "Printed by \"henri pack --json\", when it worked and when it failed.",
   "type": "object",

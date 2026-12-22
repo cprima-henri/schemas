@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.henri.cprima.net/workspace/documents/0.0.1/schema.json",
+  "$id": "https://schemas.henri.cpmforge.de/workspace/documents/0.0.1/schema.json",
   "title": "henri workspace documents (version 0.0.1)",
   "description": "The workspace definition and the workspace snapshot. Workspace storage origin and instance state remain external.",
   "oneOf": [

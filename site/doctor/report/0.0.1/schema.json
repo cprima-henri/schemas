@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.henri.cprima.net/doctor/report/0.0.1/schema.json",
+  "$id": "https://schemas.henri.cpmforge.de/doctor/report/0.0.1/schema.json",
   "title": "henri diagnostic report",
   "description": "Printed by \"henri doctor --json\".",
   "type": "object",

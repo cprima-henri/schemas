@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://schemas.henri.cprima.net/core/document/0.0.1/schema.json",
+  "$id": "https://schemas.henri.cpmforge.de/core/document/0.0.1/schema.json",
   "title": "henri document",
   "description": "What all documents of henri have in common. Each document type has a schema of its own.",
   "type": "object",
