@@ -28,7 +28,7 @@ jobs:
         run: |
           uv run registry.py check
           # Counted from the move to the present address.
-          git log --format=%H --no-renames --diff-filter=a 697ae4ccd22fb44411403be8af80ddb17613c09d..HEAD -- site > changed.txt
+          git log --format=%H --no-renames --diff-filter=a 697ae4ccd22fb44411403be8af80ddb17613c09d..HEAD -- site ':!site/index.html' > changed.txt
           if [ -s changed.txt ]; then
             echo "these commits change or remove a published schema:"; cat changed.txt; exit 1
           fi

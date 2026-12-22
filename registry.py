@@ -63,7 +63,8 @@ def add(files: list[str]) -> list[str]:
 
 def check(commit: str | None) -> list[str]:
     problems = []
-    files = [p for p in SITE.rglob("*") if p.is_file()]
+    # The start page is the only file that is not a schema.
+    files = [p for p in SITE.rglob("*") if p.is_file() and p != SITE / "index.html"]
     for file in files:
         name = file.relative_to(SITE).as_posix()
         try:
@@ -74,7 +75,7 @@ def check(commit: str | None) -> list[str]:
             problems.append(f"{name}: {problem}")
     if commit:
         changed = subprocess.run(
-            ["git", "diff", "--name-status", "--no-renames", "--diff-filter=a", commit, "--", "site"],
+            ["git", "diff", "--name-status", "--no-renames", "--diff-filter=a", commit, "--", "site", ":!site/index.html"],
             cwd=ROOT, check=True, capture_output=True, text=True,
         ).stdout  # fmt: skip
         problems += [f"published before, must not change: {line}" for line in changed.splitlines()]
