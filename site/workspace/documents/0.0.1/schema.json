@@ -1,0 +1,435 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cprima.net/workspace/documents/0.0.1/schema.json",
+  "title": "henri workspace documents (version 0.0.1)",
+  "description": "The workspace definition and the workspace snapshot. Workspace storage origin and instance state remain external.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/workspaceDefinition"
+    },
+    {
+      "$ref": "#/$defs/workspaceSnapshot"
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "repositoryIdentity": {
+      "type": "string",
+      "description": "Canonical host/path identity, not a fetch URL. GitHub identities use lower-case owner and repository, without .git. Other hosts retain path case until a host policy is decided.",
+      "pattern": "^[a-z0-9][a-z0-9.-]*(?::[0-9]+)?/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$",
+      "allOf": [
+        {
+          "not": {
+            "pattern": "\\.[gG][iI][tT]$"
+          }
+        },
+        {
+          "not": {
+            "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+          }
+        },
+        {
+          "if": {
+            "pattern": "^github\\.com/"
+          },
+          "then": {
+            "pattern": "^github\\.com/[a-z0-9._-]+/[a-z0-9._-]+$"
+          }
+        }
+      ]
+    },
+    "extensions": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]*/[A-Za-z0-9._-]+$"
+      },
+      "additionalProperties": true,
+      "description": "Optional namespaced metadata. Consumers may preserve and ignore unknown extensions. Extensions must not change required core semantics."
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+    },
+    "repository": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Desired Git branch, tag or commit; required, resolved only once per workspace repository."
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "revision"
+      ]
+    },
+    "member": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "purpose": {
+          "enum": [
+            "project",
+            "documentation"
+          ],
+          "description": "Optional user intent; never the technology of the project or a discovered type of file."
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "target"
+      ]
+    },
+    "target": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/gitTarget"
+        },
+        {
+          "$ref": "#/$defs/filesystemTarget"
+        },
+        {
+          "$ref": "#/$defs/oneDriveTarget"
+        },
+        {
+          "$ref": "#/$defs/releaseTarget"
+        }
+      ]
+    },
+    "gitTarget": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "const": "git"
+        },
+        "repository": {
+          "$ref": "#/$defs/repositoryIdentity"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path of the member relative to the repository root, with '/' separators. Required. '.' alone names the repository root. A member is exactly this folder; it does not implicitly include projects nested below it, and a repository is never a member by itself.",
+          "pattern": "^(?:\\.|(?![/\\\\])(?![A-Za-z]:)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\\\]+)$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "repository",
+        "path"
+      ]
+    },
+    "filesystemTarget": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "const": "filesystem"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pathBase": {
+          "enum": [
+            "absolute",
+            "instance-root"
+          ],
+          "description": "Instance-root means the explicit local workspace instance root, not the storage location of workspace.json."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "path",
+        "pathBase"
+      ]
+    },
+    "oneDriveTarget": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "const": "onedrive"
+        },
+        "driveId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "itemId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "driveId",
+        "itemId"
+      ]
+    },
+    "releaseTarget": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "const": "github-release"
+        },
+        "repository": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^/\\s]+/[^/\\s]+$"
+        },
+        "tag": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asset": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "repository",
+        "tag",
+        "asset"
+      ]
+    },
+    "externalResolution": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "provider-version"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "$ref": "#/$defs/sha256"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "version"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "content-sha256"
+            },
+            "sha256": {
+              "$ref": "#/$defs/sha256"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "sha256"
+          ]
+        }
+      ]
+    },
+    "workspaceDefinition": {
+      "type": "object",
+      "properties": {
+        "documentType": {
+          "const": "workspace-definition"
+        },
+        "schemaVersion": {
+          "const": "0.0.1"
+        },
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "repositories": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/repositoryIdentity"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/repository"
+          }
+        },
+        "members": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/identifier"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/member"
+          }
+        },
+        "services": {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "type": "string",
+              "minLength": 1
+            },
+            "extensions": {
+              "$ref": "#/$defs/extensions"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "profile"
+          ]
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
+        }
+      },
+      "additionalProperties": false,
+      "description": "A reference-only portable workspace definition. Each repository is declared once and has one desired revision. Fetch protocol, credentials and clone strategy belong to local configuration.",
+      "$comment": "A consumer accepts only the versions of the format that it knows. Add optional backward-compatible metadata through extensions. Reject duplicate JSON keys at parsing time; validate member repository references and discovered project categories separately. Reject two members with the same target (same repository and path) in application code. The technology of a member is discovered from the files in its folder (project.json, go.mod, .csproj and others), never stored here.",
+      "required": [
+        "documentType",
+        "schemaVersion",
+        "id",
+        "name",
+        "repositories",
+        "members"
+      ]
+    },
+    "workspaceSnapshot": {
+      "type": "object",
+      "properties": {
+        "documentType": {
+          "const": "workspace-snapshot"
+        },
+        "schemaVersion": {
+          "const": "0.0.1"
+        },
+        "workspaceId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "definitionSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "repositoryCommits": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/repositoryIdentity"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/commit"
+          }
+        },
+        "externalResolutions": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/identifier"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/externalResolution"
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
+        }
+      },
+      "additionalProperties": false,
+      "description": "A complete resolved snapshot, stored beside workspace.json on the same branch.",
+      "$comment": "Hash UTF-8 definition file bytes after replacing CRLF with LF. No other normalization. Validate exact repository key coverage, non-Git member key coverage and workspace identity in application code. Provider-version immutability and content hashes require actual resolver verification.",
+      "required": [
+        "documentType",
+        "schemaVersion",
+        "workspaceId",
+        "definitionSha256",
+        "repositoryCommits",
+        "externalResolutions"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "documentType": "workspace-definition",
+      "schemaVersion": "0.0.1",
+      "id": "invoice-dev",
+      "name": "Invoice Automation",
+      "repositories": {
+        "github.com/example/invoice": {
+          "revision": "main"
+        },
+        "github.com/example/common": {
+          "revision": "v1.2.0"
+        }
+      },
+      "members": {
+        "invoice": {
+          "purpose": "project",
+          "target": {
+            "provider": "git",
+            "repository": "github.com/example/invoice",
+            "path": "src/Invoice"
+          }
+        },
+        "common": {
+          "purpose": "project",
+          "target": {
+            "provider": "git",
+            "repository": "github.com/example/common",
+            "path": "src/Common"
+          }
+        },
+        "docs": {
+          "purpose": "documentation",
+          "target": {
+            "provider": "onedrive",
+            "driveId": "example-drive",
+            "itemId": "example-item"
+          }
+        }
+      },
+      "services": {
+        "profile": "uips"
+      }
+    },
+    {
+      "documentType": "workspace-snapshot",
+      "schemaVersion": "0.0.1",
+      "workspaceId": "invoice-dev",
+      "definitionSha256": "f5de4bc4534dceb34db47696c8343197a7f261815bc681ab0001fb9b64d76a47",
+      "repositoryCommits": {
+        "github.com/example/invoice": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "github.com/example/common": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "externalResolutions": {
+        "docs": {
+          "kind": "provider-version",
+          "version": "example-version-1"
+        }
+      }
+    }
+  ]
+}

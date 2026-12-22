@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cprima.net/workspace/list/0.0.1/schema.json",
+  "title": "henri workspace list",
+  "description": "Printed by \"henri workspace list --json\".",
+  "type": "object",
+  "properties": {
+    "documentType": {
+      "const": "workspace-list"
+    },
+    "schemaVersion": {
+      "const": "0.0.1"
+    },
+    "instances": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "workspace": {
+            "type": "string",
+            "description": "The id in the workspace definition."
+          },
+          "path": {
+            "type": "string",
+            "description": "Folder of the instance."
+          },
+          "problem": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the folder is not this instance any more; null if it is."
+          }
+        },
+        "required": [
+          "id",
+          "workspace",
+          "path",
+          "problem"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "documentType",
+    "schemaVersion",
+    "instances"
+  ],
+  "additionalProperties": false
+}

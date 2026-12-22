@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cprima.net/workspace/status/0.0.1/schema.json",
+  "title": "henri workspace status",
+  "description": "Printed by \"henri workspace status --json\". null always means \"not known\", never zero.",
+  "type": "object",
+  "properties": {
+    "documentType": {
+      "const": "workspace-status"
+    },
+    "schemaVersion": {
+      "const": "0.0.1"
+    },
+    "workspace": {
+      "type": "string",
+      "description": "The id in the workspace definition."
+    },
+    "instance": {
+      "type": "string",
+      "description": "Folder of the instance."
+    },
+    "definitionChanged": {
+      "type": "boolean",
+      "description": "Whether the definition has changed since the instance was created."
+    },
+    "repositories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "repository": {
+            "type": "string"
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Top folder of the checkout."
+          },
+          "inspected": {
+            "type": "boolean",
+            "description": "Whether Git could tell the state."
+          },
+          "fetched": {
+            "type": "boolean",
+            "description": "Whether the remote was asked just now."
+          },
+          "branch": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "null if inspected: no branch is checked out."
+          },
+          "commit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "null if inspected: there is no commit yet."
+          },
+          "upstream": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "null: the branch follows no other branch."
+          },
+          "untracked": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "unstaged": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "staged": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "conflicts": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "ahead": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "behind": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "revision": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the definition wants."
+          },
+          "revisionMatches": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "members": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Folder of each member."
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "repository",
+          "path",
+          "inspected",
+          "fetched",
+          "branch",
+          "commit",
+          "upstream",
+          "untracked",
+          "unstaged",
+          "staged",
+          "conflicts",
+          "ahead",
+          "behind",
+          "revision",
+          "revisionMatches",
+          "members",
+          "problems"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "uncheckedMembers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Members outside Git, with their provider."
+    }
+  },
+  "required": [
+    "documentType",
+    "schemaVersion",
+    "workspace",
+    "instance",
+    "definitionChanged",
+    "repositories",
+    "uncheckedMembers"
+  ],
+  "additionalProperties": false
+}

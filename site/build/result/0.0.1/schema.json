@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cprima.net/build/result/0.0.1/schema.json",
+  "title": "henri build result",
+  "description": "Printed by \"henri build --json\", when it worked and when it failed.",
+  "type": "object",
+  "properties": {
+    "documentType": {
+      "const": "build-result"
+    },
+    "schemaVersion": {
+      "const": "0.0.1"
+    },
+    "status": {
+      "enum": [
+        "succeeded",
+        "failed"
+      ]
+    },
+    "message": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Why it failed; null if it did not. For people; its wording can change at any time."
+    },
+    "project": {
+      "type": "string",
+      "description": "Folder of the project."
+    },
+    "toolchain": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "null if it failed before that was reported."
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "runner": {
+      "type": "string"
+    },
+    "execution": {
+      "anyOf": [
+        {
+          "type": "object",
+          "description": "Where the run can be found.",
+          "properties": {
+            "provider": {
+              "type": "string"
+            },
+            "repository": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "provider",
+            "repository",
+            "id",
+            "url"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "null if no other system ran the job, or it failed before one did."
+    },
+    "source": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "commit": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "null if there is no commit."
+            },
+            "uncommittedChanges": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "null if the project is not in a Git repository."
+            }
+          },
+          "required": [
+            "commit",
+            "uncommittedChanges"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "What was used; null if it failed."
+    },
+    "artifacts": {
+      "type": "array",
+      "description": "The delivered files. Empty if it failed.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "documentType",
+    "schemaVersion",
+    "status",
+    "message",
+    "project",
+    "toolchain",
+    "runner",
+    "execution",
+    "source",
+    "artifacts"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cprima.net/config/report/0.0.1/schema.json",
+  "title": "henri configuration report",
+  "description": "Printed by \"henri config show --json\".",
+  "type": "object",
+  "properties": {
+    "documentType": {
+      "const": "config-report"
+    },
+    "schemaVersion": {
+      "const": "0.0.1"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the configuration item."
+          },
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The value in use; null if it is not set or was refused."
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Which kind of source the value came from; null if it is not set."
+          },
+          "origin": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Where in that source."
+          },
+          "raw": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The value as it was written there."
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the value was refused; null if it was not."
+          }
+        },
+        "required": [
+          "name",
+          "value",
+          "source",
+          "origin",
+          "raw",
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "documentType",
+    "schemaVersion",
+    "items"
+  ],
+  "additionalProperties": false
+}

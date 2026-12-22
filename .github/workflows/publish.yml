@@ -1,0 +1,52 @@
+name: publish
+
+on:
+  push:
+    branches: [exploration]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v10.4.2
+      # Every commit is compared with the one before it, so that a change to a
+      # published schema cannot hide in the middle of a push.
+      - name: Check the schemas
+        shell: bash
+        run: |
+          uv run registry.py check
+          git log --format=%H --no-renames --diff-filter=a -- site > changed.txt
+          if [ -s changed.txt ]; then
+            echo "these commits change or remove a published schema:"; cat changed.txt; exit 1
+          fi
+      - uses: actions/upload-pages-artifact@v5.0.1
+        if: github.event_name != 'pull_request'
+        with:
+          path: site
+
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1

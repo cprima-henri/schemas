@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cprima.net/workspace/instance/0.0.1/schema.json",
+  "title": "henri workspace instance (version 0.0.1)",
+  "description": "The file .henri/instance.json of a workspace instance. It holds what is true on one computer only: which definition the instance belongs to, and which checkout is used for each repository. The portable definition has its own schema.",
+  "$ref": "#/$defs/workspaceInstance",
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "repositoryIdentity": {
+      "type": "string",
+      "description": "Canonical host/path identity, not a fetch URL. GitHub identities use lower-case owner and repository, without .git. Other hosts retain path case until a host policy is decided.",
+      "pattern": "^[a-z0-9][a-z0-9.-]*(?::[0-9]+)?/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$",
+      "allOf": [
+        {
+          "not": {
+            "pattern": "\\.[gG][iI][tT]$"
+          }
+        },
+        {
+          "not": {
+            "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+          }
+        },
+        {
+          "if": {
+            "pattern": "^github\\.com/"
+          },
+          "then": {
+            "pattern": "^github\\.com/[a-z0-9._-]+/[a-z0-9._-]+$"
+          }
+        }
+      ]
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "absolutePath": {
+      "type": "string",
+      "description": "Absolute path on this computer: with a drive letter, a network share, or from the root.",
+      "pattern": "^(?:[A-Za-z]:[\\\\/]|\\\\\\\\|/)"
+    },
+    "definitionPointer": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "const": "filesystem"
+        },
+        "path": {
+          "$ref": "#/$defs/absolutePath"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256",
+          "description": "Checksum of the definition the instance was created from, computed as in the workspace snapshot."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "path",
+        "sha256"
+      ]
+    },
+    "binding": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "const": "referenced",
+          "description": "referenced: an existing clone, which henri reads and never changes. Managed checkouts are not defined yet."
+        },
+        "path": {
+          "$ref": "#/$defs/absolutePath",
+          "description": "Top folder of the clone."
+        },
+        "presentation": {
+          "enum": [
+            "direct",
+            "junction",
+            "symlink"
+          ],
+          "default": "direct",
+          "description": "How the checkout appears in the workspace folder. direct: not at all, it is used by its path."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "path"
+      ]
+    },
+    "workspaceInstance": {
+      "type": "object",
+      "properties": {
+        "documentType": {
+          "const": "workspace-instance"
+        },
+        "schemaVersion": {
+          "const": "0.0.1"
+        },
+        "instanceId": {
+          "type": "string",
+          "description": "UUID, given by henri workspace init.",
+          "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+        },
+        "workspaceId": {
+          "$ref": "#/$defs/identifier",
+          "description": "The id in the workspace definition."
+        },
+        "definition": {
+          "$ref": "#/$defs/definitionPointer"
+        },
+        "bindings": {
+          "type": "object",
+          "description": "One checkout per repository of the definition. All members in a repository inherit its binding.",
+          "propertyNames": {
+            "$ref": "#/$defs/repositoryIdentity"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/binding"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "documentType",
+        "schemaVersion",
+        "instanceId",
+        "workspaceId",
+        "definition"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "documentType": "workspace-instance",
+      "schemaVersion": "0.0.1",
+      "instanceId": "123e4567-e89b-42d3-a456-426614174000",
+      "workspaceId": "invoice-dev",
+      "definition": {
+        "provider": "filesystem",
+        "path": "D:/workspaces/invoice-dev.json",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "bindings": {
+        "github.com/example/invoice": {
+          "mode": "referenced",
+          "path": "D:/clones/invoice"
+        },
+        "github.com/example/common": {
+          "mode": "referenced",
+          "path": "D:/clones/common",
+          "presentation": "junction"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cprima.net/doctor/report/0.0.1/schema.json",
+  "title": "henri diagnostic report",
+  "description": "Printed by \"henri doctor --json\".",
+  "type": "object",
+  "properties": {
+    "documentType": {
+      "const": "diagnostic-report"
+    },
+    "schemaVersion": {
+      "const": "0.0.1"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z]+\\.",
+            "description": "Stable identifier: category, dot, name."
+          },
+          "category": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "warning",
+              "failed",
+              "unavailable",
+              "unconfigured",
+              "untested"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "durationMs": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "title",
+          "status",
+          "message",
+          "details",
+          "durationMs"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "documentType",
+    "schemaVersion",
+    "checks"
+  ],
+  "additionalProperties": false
+}
