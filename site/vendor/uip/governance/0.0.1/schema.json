@@ -1,0 +1,580 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cpmforge.de/vendor/uip/governance/0.0.1/schema.json",
+  "title": "Policy file of an organization",
+  "description": "Inferred from one real file of the vendor; not vendor-authoritative. What is not known here is allowed, and only what a reader needs to find its way is required. Some names are misspelled in the native file and are written here as they are there.",
+  "$comment": "x-native-format names the native format this schema describes, with the version that the native file gives itself. The version in $id is that of this schema.",
+  "x-native-format": {
+    "name": "policy file of an organization",
+    "version": "1.0"
+  },
+  "type": "object",
+  "properties": {
+    "Metadata": {
+      "type": "object",
+      "properties": {
+        "Version": {
+          "type": "string"
+        },
+        "LastUpdatedUtc": {
+          "type": "string"
+        },
+        "Availability": {
+          "description": "Only null was seen."
+        }
+      }
+    },
+    "Info": {
+      "type": "object",
+      "properties": {
+        "Name": {
+          "type": "string",
+          "description": "Name of the policy."
+        }
+      }
+    },
+    "Profiles": {
+      "type": "object",
+      "description": "One policy for each kind of user of the design tool.",
+      "propertyNames": {
+        "examples": [
+          "Development",
+          "Business"
+        ]
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/profile"
+      }
+    }
+  },
+  "required": [
+    "Profiles"
+  ],
+  "$defs": {
+    "yesNo": {
+      "type": "object",
+      "description": "A setting that is on or off, and whether the user may change it.",
+      "properties": {
+        "AllowEdit": {
+          "type": "boolean"
+        },
+        "Value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "Value"
+      ]
+    },
+    "text": {
+      "type": "object",
+      "description": "A setting with a text, and whether the user may change it.",
+      "properties": {
+        "AllowEdit": {
+          "type": "boolean"
+        },
+        "Value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "Value"
+      ]
+    },
+    "unknown": {
+      "type": "object",
+      "description": "A setting for which only null was seen, so the type of its value is not known.",
+      "properties": {
+        "AllowEdit": {
+          "type": "boolean"
+        },
+        "Value": true
+      },
+      "required": [
+        "Value"
+      ]
+    },
+    "switches": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "Value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "Name"
+        ]
+      }
+    },
+    "rule": {
+      "type": "object",
+      "description": "The identifier is called Id here, but RuleId in a RuleConfig.json.",
+      "properties": {
+        "Id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "IsEnabled": {
+          "type": "boolean"
+        },
+        "Parameters": {
+          "$ref": "#/$defs/parameters"
+        },
+        "ErrorLevel": {
+          "type": "string",
+          "examples": [
+            "Error",
+            "Warning",
+            "Info"
+          ]
+        }
+      },
+      "required": [
+        "Id",
+        "IsEnabled"
+      ]
+    },
+    "counter": {
+      "type": "object",
+      "description": "The identifier is called Id here, but CounterId in a RuleConfig.json.",
+      "properties": {
+        "Id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "IsEnabled": {
+          "type": "boolean"
+        },
+        "Parameters": {
+          "$ref": "#/$defs/parameters"
+        }
+      },
+      "required": [
+        "Id",
+        "IsEnabled"
+      ]
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "Shell": {
+          "type": "object",
+          "properties": {
+            "IsFeedbackEnabled": {
+              "type": "boolean"
+            },
+            "RequireUserPublish": {
+              "type": "object",
+              "properties": {
+                "PermittedConsecutiveRuns": {
+                  "description": "Only null was seen."
+                },
+                "DialogMessage": {
+                  "description": "Only null was seen."
+                },
+                "LogToQueue": {
+                  "type": "object",
+                  "properties": {
+                    "QueueName": {
+                      "description": "Only null was seen."
+                    },
+                    "QueueFolder": {
+                      "description": "Only null was seen."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "SourceControl": {
+          "type": "object",
+          "properties": {
+            "PublishSourceControlInfoParam": {
+              "$ref": "#/$defs/unknown"
+            },
+            "CheckInBeforePublishParam": {
+              "$ref": "#/$defs/yesNo"
+            },
+            "RepositoriesConfigParam": {
+              "type": "object",
+              "properties": {
+                "AllowEdit": {
+                  "type": "boolean"
+                },
+                "Value": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "AllowSaveLocal": {
+                      "description": "Only null was seen."
+                    },
+                    "AllowEditRepositories": {
+                      "description": "Only null was seen."
+                    },
+                    "Repositories": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "SourceControlType": {
+                            "type": "integer"
+                          },
+                          "Name": {
+                            "description": "Only null was seen."
+                          },
+                          "Url": {
+                            "description": "Only null was seen."
+                          },
+                          "DefaultFolder": {
+                            "description": "Only null was seen."
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "Workflow": {
+          "type": "object",
+          "properties": {
+            "DefaultProjectLanguageParam": {
+              "$ref": "#/$defs/text"
+            },
+            "DefaultProjectFrameworkParam": {
+              "$ref": "#/$defs/text"
+            },
+            "AllowedProjectFrameworks": {
+              "$ref": "#/$defs/switches"
+            },
+            "DefaultMinimumRobotVersionParam": {
+              "$ref": "#/$defs/text"
+            },
+            "DockedAnnotationsParam": {
+              "$ref": "#/$defs/yesNo"
+            },
+            "ShowDataManagerOnlyParam": {
+              "$ref": "#/$defs/yesNo"
+            },
+            "ShowPropertiesInlineParam": {
+              "$ref": "#/$defs/yesNo"
+            },
+            "UseSmartFilePathsParam": {
+              "$ref": "#/$defs/yesNo"
+            },
+            "EnableActivityOnlineRecommendationsParam": {
+              "$ref": "#/$defs/yesNo"
+            },
+            "EnableDiscoveredActivitiesParam": {
+              "$ref": "#/$defs/yesNo"
+            },
+            "EnforceReleaseNotes": {
+              "type": "boolean"
+            },
+            "AnalyzeOnPublishParam": {
+              "$ref": "#/$defs/yesNo"
+            },
+            "PublishApplicationsMetadata": {
+              "type": "boolean"
+            },
+            "AnalyzeOnPushParam": {
+              "$ref": "#/$defs/yesNo"
+            },
+            "ExportAnalyzerResultsParam": {
+              "$ref": "#/$defs/yesNo"
+            },
+            "AnalyzeOnRunParam": {
+              "$ref": "#/$defs/yesNo"
+            },
+            "AnalyzeRpaXamlsOnlyParam": {
+              "$ref": "#/$defs/yesNo"
+            },
+            "AdditionalAnalyzerRulePathParam": {
+              "$ref": "#/$defs/unknown"
+            },
+            "DefaultProjectFolderParam": {
+              "$ref": "#/$defs/unknown"
+            },
+            "DefaultProcessPublishUrlParam": {
+              "$ref": "#/$defs/unknown"
+            },
+            "DefaultLibraryPublishUrlParam": {
+              "$ref": "#/$defs/unknown"
+            },
+            "DefaultTemplatePublishUrlParam": {
+              "$ref": "#/$defs/text"
+            },
+            "DefaultPipTypeParam": {
+              "$ref": "#/$defs/text"
+            },
+            "SeparateRuntimeDependenciesParam": {
+              "$ref": "#/$defs/yesNo"
+            },
+            "IncludeSourcesParam": {
+              "$ref": "#/$defs/yesNo"
+            },
+            "SignToolPathParam": {
+              "$ref": "#/$defs/unknown"
+            },
+            "DefaultPublishCertificatePathParam": {
+              "$ref": "#/$defs/unknown"
+            },
+            "DynamicDllsCertificatePathParam": {
+              "$ref": "#/$defs/unknown"
+            },
+            "ObjectRepositoryEnforcedParam": {
+              "$ref": "#/$defs/yesNo"
+            },
+            "UseConnectionServiceParam": {
+              "$ref": "#/$defs/yesNo"
+            },
+            "AutoGenerateActivityOutputsParam": {
+              "$ref": "#/$defs/yesNo"
+            },
+            "AllowedPublishFeeds": {
+              "$ref": "#/$defs/switches"
+            },
+            "SaveToCloudByDefaultParam": {
+              "$ref": "#/$defs/unknown"
+            },
+            "EnableGenerativeAiParam": {
+              "$ref": "#/$defs/yesNo"
+            },
+            "CreateAgentInstructionFilesParam": {
+              "$ref": "#/$defs/yesNo"
+            }
+          }
+        },
+        "Core": {
+          "type": "object",
+          "properties": {
+            "AllowEdit": {
+              "type": "boolean"
+            },
+            "ExperimentalFeaturesDictionary": {
+              "type": "object",
+              "description": "Only an empty object was seen."
+            }
+          }
+        },
+        "Telemetry": {
+          "type": "object",
+          "properties": {
+            "TelemetryOptions": {
+              "type": "object",
+              "properties": {
+                "TelemetryOptionsDictonary": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ProjectCompiler": {
+          "type": "object",
+          "properties": {
+            "UseCompilerOptimizationsParam": {
+              "$ref": "#/$defs/yesNo"
+            }
+          }
+        },
+        "TemplatesManager": {
+          "type": "object",
+          "properties": {
+            "Feeds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "Name": {
+                    "type": "string"
+                  },
+                  "IsEnabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "Name"
+                ]
+              }
+            },
+            "AllowlistedBuiltinTemplates": {
+              "description": "Only null was seen."
+            },
+            "AllowlistedAutomationProjects": {
+              "description": "Only null was seen."
+            },
+            "EnableAutomationProjectsAllowlist": {
+              "type": "boolean"
+            },
+            "EnableBuiltinTemplatesAllowlist": {
+              "type": "boolean"
+            }
+          }
+        },
+        "PackageManager": {
+          "type": "object",
+          "properties": {
+            "AllowAddRemoveFeeds": {
+              "type": "boolean"
+            },
+            "AllowEnableDisableFeeds": {
+              "type": "boolean"
+            },
+            "AllowOrchestratorFeeds": {
+              "type": "boolean"
+            },
+            "EnablePreviewPackagesParam": {
+              "$ref": "#/$defs/unknown"
+            },
+            "Feeds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "Name": {
+                    "type": "string"
+                  },
+                  "Source": {
+                    "type": "string",
+                    "description": "An address or a folder."
+                  },
+                  "IsEnabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "Name",
+                  "Source"
+                ]
+              }
+            }
+          }
+        },
+        "ObjectBrowser": {
+          "type": "object",
+          "properties": {
+            "SendUiDescriptorsParam": {
+              "$ref": "#/$defs/yesNo"
+            }
+          }
+        },
+        "ActivitesManager": {
+          "type": "object",
+          "properties": {
+            "AllowShowDeveloper": {
+              "type": "boolean"
+            },
+            "HiddenActivities": {
+              "type": "array",
+              "description": "Only an empty list was seen."
+            }
+          }
+        },
+        "Analyzer": {
+          "type": "object",
+          "properties": {
+            "AllowEdit": {
+              "type": "boolean"
+            },
+            "ReferencedRulesConfigFile": {
+              "description": "Only null was seen."
+            },
+            "EmbeddedRulesConfig": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "Rules": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/rule"
+                  }
+                },
+                "Counters": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/counter"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "Autopilot": {
+          "type": "object",
+          "properties": {
+            "AutoUpdatePackagesParam": {
+              "$ref": "#/$defs/yesNo"
+            }
+          }
+        },
+        "Extensions": {
+          "type": "object",
+          "properties": {
+            "AllowExtensions": {
+              "type": "boolean"
+            },
+            "AllowedExtensions": {
+              "type": "array",
+              "description": "Only an empty list was seen."
+            },
+            "ProhibitedExtensions": {
+              "type": "array",
+              "description": "Only an empty list was seen."
+            },
+            "TrustedPublishers": {
+              "type": "array",
+              "description": "Only an empty list was seen."
+            },
+            "AutoUpdateModeParam": {
+              "$ref": "#/$defs/text"
+            },
+            "RequireVerifiedPublisher": {
+              "type": "boolean"
+            },
+            "AllowVsixInstall": {
+              "type": "boolean"
+            },
+            "AutoUpdateDelayHours": {
+              "description": "Only null was seen."
+            },
+            "AutoUpdateDelayHoursAllowEdit": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -37,3 +37,10 @@ Addresses have the form https://schemas.henri.cpmforge.de/<area>/<name>/<version
 - [henri workspace instance](https://schemas.henri.cpmforge.de/workspace/instance/0.0.1/schema.json): The file .henri/instance.json of a workspace instance. It holds what is true on one computer only: which definition the instance belongs to, and which checkout is used for each repository.
 - [henri workspace list](https://schemas.henri.cpmforge.de/workspace/list/0.0.1/schema.json): Printed by "henri workspace list --json".
 - [henri workspace status](https://schemas.henri.cpmforge.de/workspace/status/0.0.1/schema.json): Printed by "henri workspace status --json". null always means "not known", never zero.
+
+## Empirically inferred vendor schemas
+
+Native formats that henri observes and does not own. Their addresses have the form https://schemas.henri.cpmforge.de/vendor/<vendor>/<name>/<version>/schema.json. The version there is that of the inferred schema; "x-native-format" in the schema names the native format and its own version. Beside each schema is an invented example.json.
+
+- [RuleConfig](https://schemas.henri.cpmforge.de/vendor/uip/rule-config/0.0.1/schema.json): Inferred native analyzer configuration schema. Not vendor-authoritative. [Example](https://schemas.henri.cpmforge.de/vendor/uip/rule-config/0.0.1/example.json)
+- [Governance policy](https://schemas.henri.cpmforge.de/vendor/uip/governance/0.0.1/schema.json): Inferred native schema of the policy file of an organization. Not vendor-authoritative. [Example](https://schemas.henri.cpmforge.de/vendor/uip/governance/0.0.1/example.json)

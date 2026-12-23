@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cpmforge.de/vendor/uip/rule-config/0.0.1/schema.json",
+  "title": "Rules file of the workflow analyzer (RuleConfig.json)",
+  "description": "Inferred from one real file of the vendor; not vendor-authoritative. What is not known here is allowed. Only the identifiers are required, so that a file which changes a few fields of some rules fits as well.",
+  "$comment": "x-native-format names the native format this schema describes, with the version that the native file gives itself. The version in $id is that of this schema.",
+  "x-native-format": {
+    "name": "RuleConfig.json",
+    "version": "2"
+  },
+  "type": "object",
+  "properties": {
+    "Version": {
+      "const": 2,
+      "description": "The only version seen."
+    },
+    "Rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    },
+    "Counters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/counter"
+      }
+    }
+  },
+  "required": [
+    "Version",
+    "Rules"
+  ],
+  "$defs": {
+    "enabled": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "null: not chosen. With uip 1.208.1 a rule with null ran, also one whose DefaultIsEnabled is false."
+    },
+    "level": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "How serious a finding is. null: not chosen.",
+      "examples": [
+        "Error",
+        "Warning",
+        "Info"
+      ]
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "Value": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Always a text, also for numbers. null: not chosen."
+          }
+        },
+        "required": [
+          "Name"
+        ]
+      }
+    },
+    "rule": {
+      "type": "object",
+      "properties": {
+        "RuleId": {
+          "type": "string",
+          "minLength": 1,
+          "examples": [
+            "ST-USG-034"
+          ]
+        },
+        "IsEnabled": {
+          "$ref": "#/$defs/enabled"
+        },
+        "DefaultIsEnabled": {
+          "type": "boolean"
+        },
+        "DefaultErrorLevel": {
+          "$ref": "#/$defs/level"
+        },
+        "Parameters": {
+          "$ref": "#/$defs/parameters"
+        },
+        "ErrorLevel": {
+          "$ref": "#/$defs/level"
+        }
+      },
+      "required": [
+        "RuleId"
+      ]
+    },
+    "counter": {
+      "type": "object",
+      "description": "Like a rule, but it only counts and has no level.",
+      "properties": {
+        "CounterId": {
+          "type": "string",
+          "minLength": 1,
+          "examples": [
+            "ST-ANA-003"
+          ]
+        },
+        "IsEnabled": {
+          "$ref": "#/$defs/enabled"
+        },
+        "DefaultIsEnabled": {
+          "type": "boolean"
+        },
+        "Parameters": {
+          "$ref": "#/$defs/parameters"
+        }
+      },
+      "required": [
+        "CounterId"
+      ]
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "Metadata": {
+    "Version": "1.0",
+    "LastUpdatedUtc": "2026-01-01T00:00:00.0000000Z",
+    "Availability": null
+  },
+  "Info": {
+    "Name": "Example policy"
+  },
+  "Profiles": {
+    "Development": {
+      "Workflow": {
+        "AnalyzeOnPublishParam": {
+          "AllowEdit": false,
+          "Value": true
+        },
+        "AllowedPublishFeeds": {
+          "Custom": false,
+          "Local": true
+        }
+      },
+      "PackageManager": {
+        "AllowAddRemoveFeeds": false,
+        "Feeds": [
+          {
+            "Name": "Example",
+            "Source": "https://packages.example.com/v3/index.json",
+            "IsEnabled": true
+          }
+        ]
+      },
+      "Analyzer": {
+        "AllowEdit": false,
+        "ReferencedRulesConfigFile": null,
+        "EmbeddedRulesConfig": {
+          "Rules": [
+            {
+              "Id": "HELLO-001",
+              "IsEnabled": true,
+              "Parameters": [
+                {
+                  "Name": "Maximum",
+                  "Value": "20"
+                }
+              ],
+              "ErrorLevel": "Warning"
+            }
+          ],
+          "Counters": [
+            {
+              "Id": "HELLO-C-001",
+              "IsEnabled": false,
+              "Parameters": []
+            }
+          ]
+        }
+      }
+    }
+  }
+}

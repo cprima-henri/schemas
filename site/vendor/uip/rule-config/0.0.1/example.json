@@ -1,0 +1,38 @@
+{
+  "Version": 2,
+  "Rules": [
+    {
+      "RuleId": "HELLO-001",
+      "IsEnabled": true,
+      "DefaultIsEnabled": true,
+      "DefaultErrorLevel": "Warning",
+      "Parameters": [],
+      "ErrorLevel": null
+    },
+    {
+      "RuleId": "HELLO-002",
+      "IsEnabled": false,
+      "DefaultIsEnabled": true,
+      "DefaultErrorLevel": "Info",
+      "Parameters": [
+        {
+          "Name": "Maximum",
+          "Value": "20"
+        },
+        {
+          "Name": "Pattern",
+          "Value": null
+        }
+      ],
+      "ErrorLevel": "Error"
+    }
+  ],
+  "Counters": [
+    {
+      "CounterId": "HELLO-C-001",
+      "IsEnabled": null,
+      "DefaultIsEnabled": true,
+      "Parameters": []
+    }
+  ]
+}

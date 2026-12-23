@@ -6,6 +6,10 @@
 
 A published schema is never changed. A correction gets a new version. The
 sources are in the repositories of the packages that own the schemas.
+
+Below vendor/<name>/ are schemas of formats that others define and henri only
+observes. A schema can have an example.json beside it; it is invented, and it
+is checked against the schema.
 """
 
 # /// script
@@ -24,7 +28,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 BASE = "https://schemas.henri.cpmforge.de/"
-PLACE = re.compile(r"[a-z]+(-[a-z]+)*/[a-z]+(-[a-z]+)*/\d+\.\d+\.\d+/schema\.json")
+PLACE = re.compile(r"(vendor/)?[a-z]+(-[a-z]+)*/[a-z]+(-[a-z]+)*/\d+\.\d+\.\d+/schema\.json")
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "site"
 
@@ -55,7 +59,7 @@ def add(files: list[str]) -> list[str]:
             if target.read_bytes() != content:
                 problems.append(f"{name}: {target.relative_to(SITE).as_posix()} is there with other content")
             continue
-        target.parent.mkdir(parents=True)
+        target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(content)
         print(f"added {target.relative_to(SITE).as_posix()}")
     return problems
@@ -68,6 +72,10 @@ def check(commit: str | None) -> list[str]:
     for file in files:
         name = file.relative_to(SITE).as_posix()
         try:
+            if file.name == "example.json":
+                schema = json.loads(file.with_name("schema.json").read_text("utf-8"))
+                Draft202012Validator(schema).validate(json.loads(file.read_text("utf-8")))
+                continue
             place = place_of(file.read_bytes())
             if place != name:
                 problems.append(f"{name}: its $id belongs to {place}")
@@ -79,7 +87,7 @@ def check(commit: str | None) -> list[str]:
             cwd=ROOT, check=True, capture_output=True, text=True,
         ).stdout  # fmt: skip
         problems += [f"published before, must not change: {line}" for line in changed.splitlines()]
-    print(f"{len(files)} schemas")
+    print(f"{sum(f.name == 'schema.json' for f in files)} schemas")
     return problems
 
 
