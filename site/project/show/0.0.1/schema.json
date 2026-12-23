@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cpmforge.de/project/show/0.0.1/schema.json",
+  "title": "henri project show",
+  "description": "What each project in a folder is, as the inspectors of its technology read it from its native files.",
+  "type": "object",
+  "properties": {
+    "documentType": {
+      "const": "project-show"
+    },
+    "schemaVersion": {
+      "const": "0.0.1"
+    },
+    "workspace": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The workspace asked about; null: a folder was asked about."
+    },
+    "folders": {
+      "type": "array",
+      "description": "The folders that were looked at: one, or one for each member.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "member": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "folder": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "member",
+          "folder"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "membersWithoutFolder": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Members of the workspace that have no folder and were not looked at."
+    },
+    "inspectors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The inspectors that were asked."
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "technology": {
+            "type": "string",
+            "description": "The name of the inspector that read the project."
+          },
+          "member": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The member of the workspace the project is in; null: a folder was asked about."
+          },
+          "folder": {
+            "type": "string",
+            "description": "Relative to the folder looked at; . is that folder itself."
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/document"
+            }
+          },
+          "diagnostics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/diagnostic"
+            }
+          },
+          "identity": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/fact"
+              },
+              "version": {
+                "$ref": "#/$defs/fact"
+              },
+              "kind": {
+                "$ref": "#/$defs/fact"
+              },
+              "description": {
+                "$ref": "#/$defs/fact"
+              }
+            },
+            "required": [
+              "name",
+              "version",
+              "kind",
+              "description"
+            ],
+            "additionalProperties": false
+          },
+          "compatibility": {
+            "type": "object",
+            "description": "What the project is written for. The names are those of the technology.",
+            "additionalProperties": {
+              "$ref": "#/$defs/fact"
+            }
+          },
+          "entryPoints": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Where the project can be started; null: the project file does not say.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "inputs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "outputs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "required": [
+                "path",
+                "inputs",
+                "outputs"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "technology",
+          "member",
+          "folder",
+          "documents",
+          "diagnostics",
+          "identity",
+          "compatibility",
+          "entryPoints"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "documentType",
+    "schemaVersion",
+    "workspace",
+    "folders",
+    "membersWithoutFolder",
+    "inspectors",
+    "projects"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "diagnostic": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "pointer": {
+          "type": "string"
+        },
+        "line": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "message",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "document": {
+      "type": "object",
+      "description": "A native file that was read.",
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "usable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "source",
+        "kind",
+        "usable"
+      ],
+      "additionalProperties": false
+    },
+    "fact": {
+      "type": "object",
+      "description": "One value from a native file. declared: it is there. missing: it is not. invalid: it is there but of the wrong kind.",
+      "properties": {
+        "status": {
+          "enum": [
+            "declared",
+            "missing",
+            "invalid"
+          ]
+        },
+        "value": {},
+        "source": {
+          "type": "string",
+          "description": "File and place, relative to the folder of the project."
+        },
+        "line": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cpmforge.de/publish/plan/0.0.1/schema.json",
+  "title": "henri publish plan",
+  "description": "What henri publish would do with a set of packages. Made completely before anything is published.",
+  "type": "object",
+  "properties": {
+    "documentType": { "const": "publish-plan" },
+    "schemaVersion": { "const": "0.0.1" },
+    "registry": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "The name in NuGet.config." },
+        "url": { "type": "string" }
+      },
+      "required": ["name", "url"],
+      "additionalProperties": false
+    },
+    "policy": {
+      "type": "object",
+      "description": "What was permitted for this registry.",
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "expectedUrl": {
+          "type": "string"
+        },
+        "allow": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "packagePattern": {
+                "type": "string"
+              },
+              "versionPattern": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "packagePattern",
+              "versionPattern"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "file",
+        "expectedUrl",
+        "allow"
+      ],
+      "additionalProperties": false
+    },
+    "selection": {
+      "type": "object",
+      "description": "The conditions of this call; null: not given. All have to hold.",
+      "properties": {
+        "packagePattern": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "* stands for any text."
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Exactly this version."
+        },
+        "versionPattern": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "* stands for any text."
+        },
+        "versionRange": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Such as >=1.0.0 <2.0.0, in the order of semantic versioning."
+        },
+        "channel": {
+          "enum": [
+            "stable",
+            "prerelease",
+            null
+          ]
+        }
+      },
+      "required": [
+        "packagePattern",
+        "version",
+        "versionPattern",
+        "versionRange",
+        "channel"
+      ],
+      "additionalProperties": false
+    },
+    "executable": {
+      "type": "boolean",
+      "description": "true if there are no conflicts and no rejected files."
+    },
+    "summary": {
+      "type": "object",
+      "description": "Numbers of versions; for rejected, of files.",
+      "properties": {
+        "publish": { "type": "integer", "minimum": 0 },
+        "skip": { "type": "integer", "minimum": 0 },
+        "conflict": { "type": "integer", "minimum": 0 },
+        "excluded": { "type": "integer", "minimum": 0 },
+        "rejected": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["publish", "skip", "conflict", "excluded", "rejected"],
+      "additionalProperties": false
+    },
+    "packages": {
+      "type": "array",
+      "description": "One entry for each id and version that is permitted and selected.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "version": { "type": "string", "description": "As NuGet writes it, so 1.0 is 1.0.0." },
+          "action": {
+            "enum": ["publish", "skip", "conflict"],
+            "description": "publish: the registry does not have it. skip: the registry has the same file. conflict: one id and version, different files."
+          },
+          "reason": { "type": "string" },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "description": "All files with this id and version. Unless it is a conflict among them, they are identical.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": { "type": "string" },
+                "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+              },
+              "required": ["path", "sha256"],
+              "additionalProperties": false
+            }
+          },
+          "registrySha256": {
+            "type": ["string", "null"],
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Of the file in the registry; null if it does not have this version."
+          }
+        },
+        "required": ["id", "version", "action", "reason", "files", "registrySha256"],
+        "additionalProperties": false
+      }
+    },
+    "excluded": {
+      "type": "array",
+      "description": "Versions that are not permitted or not selected. They were not compared with anything.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "version": { "type": "string" },
+          "reason": {
+            "enum": ["policy", "selection"],
+            "description": "policy: not permitted. selection: permitted, but not selected by this call."
+          }
+        },
+        "required": ["id", "version", "reason"],
+        "additionalProperties": false
+      }
+    },
+    "rejected": {
+      "type": "array",
+      "description": "Files that are not usable packages.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string" },
+          "reason": { "type": "string" }
+        },
+        "required": ["path", "reason"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["documentType", "schemaVersion", "registry", "policy", "selection", "executable", "summary", "packages", "excluded", "rejected"],
+  "additionalProperties": false
+}

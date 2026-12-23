@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cpmforge.de/publish/policy/0.0.1/schema.json",
+  "title": "henri publication policy",
+  "description": "Which packages may be published to which registry. What is not allowed here is denied. The file is publish-policy.json in HENRI_HOME.",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "documentType": { "const": "publication-policy" },
+    "schemaVersion": { "const": "0.0.1" },
+    "registries": {
+      "type": "object",
+      "description": "By the name the registry has in its native configuration, such as NuGet.config.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "expectedUrl": {
+            "type": "string",
+            "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://[^@?#]*$",
+            "description": "The address the name has to stand for. Without user name, password and query. Only compared; the address that is used comes from the native configuration."
+          },
+          "allow": {
+            "type": "array",
+            "description": "A version may be published if one of these matches both its package and its version. Empty: nothing may.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "packagePattern": { "$ref": "#/$defs/pattern" },
+                "versionPattern": { "$ref": "#/$defs/pattern" }
+              },
+              "required": ["packagePattern", "versionPattern"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["allow"],
+        "if": { "properties": { "allow": { "minItems": 1 } } },
+        "then": { "required": ["expectedUrl"] },
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["documentType", "schemaVersion", "registries"],
+  "additionalProperties": false,
+  "$defs": {
+    "pattern": {
+      "type": "string",
+      "pattern": "^[\\w.*-]+$",
+      "description": "* stands for any text. Upper and lower case are the same."
+    }
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cpmforge.de/publish/result/0.0.1/schema.json",
+  "title": "henri publish result",
+  "description": "What henri publish did. If the plan could not be carried out, the command prints the plan instead.",
+  "type": "object",
+  "properties": {
+    "documentType": { "const": "publish-result" },
+    "schemaVersion": { "const": "0.0.1" },
+    "status": {
+      "enum": ["succeeded", "failed"],
+      "description": "succeeded: every permitted and selected version is in the registry now."
+    },
+    "registry": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "The name in NuGet.config." },
+        "url": { "type": "string" }
+      },
+      "required": ["name", "url"],
+      "additionalProperties": false
+    },
+    "policy": {
+      "type": "object",
+      "description": "What was permitted for this registry.",
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "expectedUrl": {
+          "type": "string"
+        },
+        "allow": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "packagePattern": {
+                "type": "string"
+              },
+              "versionPattern": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "packagePattern",
+              "versionPattern"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "file",
+        "expectedUrl",
+        "allow"
+      ],
+      "additionalProperties": false
+    },
+    "selection": {
+      "type": "object",
+      "description": "The conditions of this call; null: not given. All have to hold.",
+      "properties": {
+        "packagePattern": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "* stands for any text."
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Exactly this version."
+        },
+        "versionPattern": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "* stands for any text."
+        },
+        "versionRange": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Such as >=1.0.0 <2.0.0, in the order of semantic versioning."
+        },
+        "channel": {
+          "enum": [
+            "stable",
+            "prerelease",
+            null
+          ]
+        }
+      },
+      "required": [
+        "packagePattern",
+        "version",
+        "versionPattern",
+        "versionRange",
+        "channel"
+      ],
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "description": "Numbers of versions.",
+      "properties": {
+        "published": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "notTried": { "type": "integer", "minimum": 0 },
+        "excluded": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["published", "skipped", "failed", "notTried", "excluded"],
+      "additionalProperties": false
+    },
+    "packages": {
+      "type": "array",
+      "description": "One entry for each id and version that is permitted and selected.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "version": { "type": "string", "description": "As NuGet writes it, so 1.0 is 1.0.0." },
+          "status": {
+            "enum": ["published", "skipped", "failed", "not-tried"],
+            "description": "published: uploaded, and the registry gives out the same file. skipped: the registry had the same file before. failed: see message. not-tried: there were too many failures before it."
+          },
+          "message": { "type": "string" },
+          "path": { "type": "string" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        },
+        "required": ["id", "version", "status", "message", "path", "sha256"],
+        "additionalProperties": false
+      }
+    },
+    "excluded": {
+      "type": "array",
+      "description": "Versions that are not permitted or not selected.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "version": { "type": "string" },
+          "reason": {
+            "enum": ["policy", "selection"],
+            "description": "policy: not permitted. selection: permitted, but not selected by this call."
+          }
+        },
+        "required": ["id", "version", "reason"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["documentType", "schemaVersion", "status", "registry", "policy", "selection", "summary", "packages", "excluded"],
+  "additionalProperties": false
+}

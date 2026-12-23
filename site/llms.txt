@@ -1,0 +1,39 @@
+# henri schemas
+
+> The published JSON Schemas (draft 2020-12) of the documents that the henri command line tools print with --json or read from files. Every document names its schema with "documentType" and "schemaVersion". A published schema is never changed; a correction gets a new version at a new address.
+
+Addresses have the form https://schemas.henri.cpmforge.de/<area>/<name>/<version>/schema.json.
+
+## Common
+
+- [henri document](https://schemas.henri.cpmforge.de/core/document/0.0.1/schema.json): What all documents of henri have in common. Each document type has a schema of its own.
+- [henri error report](https://schemas.henri.cpmforge.de/core/error/0.0.1/schema.json): Printed with --json by any command that cannot do what was asked. The exit code is 2.
+
+## Configuration and diagnosis
+
+- [henri configuration report](https://schemas.henri.cpmforge.de/config/report/0.0.1/schema.json): Printed by "henri config show --json".
+- [henri diagnostic report](https://schemas.henri.cpmforge.de/doctor/report/0.0.1/schema.json): Printed by "henri doctor --json".
+
+## Build and pack
+
+- [henri build result](https://schemas.henri.cpmforge.de/build/result/0.0.1/schema.json): Printed by "henri build --json", when it worked and when it failed.
+- [henri pack result](https://schemas.henri.cpmforge.de/pack/result/0.0.1/schema.json): Printed by "henri pack --json", when it worked and when it failed.
+
+## Projects
+
+- [henri project show](https://schemas.henri.cpmforge.de/project/show/0.0.1/schema.json): What each project in a folder is, as the inspectors of its technology read it from its native files.
+- [henri project dependencies](https://schemas.henri.cpmforge.de/project/dependencies/0.0.1/schema.json): What each project in a folder asks for and, where a restore left its result, which packages were chosen. Nothing is restored to find out.
+
+## Publishing and registries
+
+- [henri publication policy](https://schemas.henri.cpmforge.de/publish/policy/0.0.1/schema.json): Which packages may be published to which registry. What is not allowed here is denied. The file is publish-policy.json in HENRI_HOME.
+- [henri publish plan](https://schemas.henri.cpmforge.de/publish/plan/0.0.1/schema.json): What henri publish would do with a set of packages. Made completely before anything is published.
+- [henri publish result](https://schemas.henri.cpmforge.de/publish/result/0.0.1/schema.json): What henri publish did. If the plan could not be carried out, the command prints the plan instead.
+- [henri registry list](https://schemas.henri.cpmforge.de/registry/list/0.0.1/schema.json): The package registries that the native configuration names. henri registry show gives a list of one.
+
+## Workspaces
+
+- [henri workspace documents](https://schemas.henri.cpmforge.de/workspace/documents/0.0.1/schema.json): The workspace definition and the workspace snapshot. Workspace storage origin and instance state remain external.
+- [henri workspace instance](https://schemas.henri.cpmforge.de/workspace/instance/0.0.1/schema.json): The file .henri/instance.json of a workspace instance. It holds what is true on one computer only: which definition the instance belongs to, and which checkout is used for each repository.
+- [henri workspace list](https://schemas.henri.cpmforge.de/workspace/list/0.0.1/schema.json): Printed by "henri workspace list --json".
+- [henri workspace status](https://schemas.henri.cpmforge.de/workspace/status/0.0.1/schema.json): Printed by "henri workspace status --json". null always means "not known", never zero.

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cpmforge.de/registry/list/0.0.1/schema.json",
+  "title": "henri registry list",
+  "description": "The package registries that the native configuration names. henri registry show gives a list of one.",
+  "type": "object",
+  "properties": {
+    "documentType": { "const": "registry-list" },
+    "schemaVersion": { "const": "0.0.1" },
+    "registries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "description": "The name in the native configuration." },
+          "provider": { "type": "string", "description": "The kind of registry, such as nuget." },
+          "url": {
+            "type": "string",
+            "description": "The address, or a folder. *** stands for a user name, password or query that was left out."
+          },
+          "enabled": { "type": "boolean" },
+          "configuredIn": {
+            "type": ["string", "null"],
+            "description": "The file that names the registry; null: not found out."
+          },
+          "read": {
+            "type": ["object", "null"],
+            "description": "The answer to one request without credentials; null: not contacted.",
+            "properties": {
+              "status": { "enum": ["available", "authentication-required", "unreachable", "disabled"] },
+              "message": { "type": ["string", "null"] }
+            },
+            "required": ["status", "message"],
+            "additionalProperties": false
+          },
+          "publishPolicy": {
+            "type": "object",
+            "description": "What henri permits. It says nothing about what the server accepts.",
+            "properties": {
+              "status": {
+                "enum": ["permitted-packages", "denied"],
+                "description": "permitted-packages: what matches allow. denied: nothing."
+              },
+              "reason": { "type": ["string", "null"], "description": "Why it is denied." },
+              "allow": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "packagePattern": { "type": "string" },
+                    "versionPattern": { "type": "string" }
+                  },
+                  "required": ["packagePattern", "versionPattern"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["status", "reason", "allow"],
+            "additionalProperties": false
+          },
+          "serverAuthorization": {
+            "const": "not-checked",
+            "description": "Whether the server accepts an upload from this user."
+          }
+        },
+        "required": ["name", "provider", "url", "enabled", "configuredIn", "read", "publishPolicy", "serverAuthorization"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["documentType", "schemaVersion", "registries"],
+  "additionalProperties": false
+}

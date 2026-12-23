@@ -1,0 +1,317 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cpmforge.de/project/dependencies/0.0.1/schema.json",
+  "title": "henri project dependencies",
+  "description": "What each project in a folder asks for and, where a restore left its result, which packages were chosen. Nothing is restored to find out.",
+  "type": "object",
+  "properties": {
+    "documentType": {
+      "const": "project-dependencies"
+    },
+    "schemaVersion": {
+      "const": "0.0.1"
+    },
+    "workspace": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The workspace asked about; null: a folder was asked about."
+    },
+    "folders": {
+      "type": "array",
+      "description": "The folders that were looked at: one, or one for each member.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "member": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "folder": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "member",
+          "folder"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "membersWithoutFolder": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Members of the workspace that have no folder and were not looked at."
+    },
+    "inspectors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The inspectors that were asked."
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "technology": {
+            "type": "string",
+            "description": "The name of the inspector that read the project."
+          },
+          "member": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The member of the workspace the project is in; null: a folder was asked about."
+          },
+          "folder": {
+            "type": "string",
+            "description": "Relative to the folder looked at; . is that folder itself."
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/document"
+            }
+          },
+          "diagnostics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/diagnostic"
+            }
+          },
+          "declared": {
+            "type": "array",
+            "description": "What the project file asks for.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "requirementText": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "As written; null: not a text."
+                },
+                "requirement": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "exact",
+                        "minimum",
+                        "range",
+                        "floating",
+                        "unrecognised"
+                      ]
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                },
+                "scope": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "requirementText",
+                "requirement",
+                "scope",
+                "source",
+                "line"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "resolved": {
+            "type": "object",
+            "description": "The result of an earlier restore, if its file is there. It is local state, not part of the project.",
+            "properties": {
+              "status": {
+                "enum": [
+                  "reported",
+                  "not-available",
+                  "unusable"
+                ]
+              },
+              "source": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "committedWithTheProject": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "fitsTheDeclaration": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "false: the restore was made for another state of the project file."
+              },
+              "packages": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "target": {
+                      "type": "string",
+                      "description": "What the packages were chosen for, such as a target framework, with /runtime where the restore has one."
+                    },
+                    "relation": {
+                      "enum": [
+                        "direct",
+                        "transitive"
+                      ],
+                      "description": "direct: the project asks for it. transitive: another package needs it."
+                    },
+                    "requiredBy": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "version",
+                    "target",
+                    "relation",
+                    "requiredBy"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "status",
+              "source",
+              "committedWithTheProject",
+              "fitsTheDeclaration",
+              "packages"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "technology",
+          "member",
+          "folder",
+          "documents",
+          "diagnostics",
+          "declared",
+          "resolved"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "documentType",
+    "schemaVersion",
+    "workspace",
+    "folders",
+    "membersWithoutFolder",
+    "inspectors",
+    "projects"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "diagnostic": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "pointer": {
+          "type": "string"
+        },
+        "line": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "message",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "document": {
+      "type": "object",
+      "description": "A native file that was read.",
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "usable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "source",
+        "kind",
+        "usable"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
