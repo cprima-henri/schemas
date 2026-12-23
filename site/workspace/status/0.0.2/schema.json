@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cpmforge.de/workspace/status/0.0.2/schema.json",
+  "title": "henri workspace status",
+  "description": "Printed by \"henri workspace status --json\". null always means \"not known\", never zero.",
+  "type": "object",
+  "properties": {
+    "documentType": {
+      "const": "workspace-status"
+    },
+    "schemaVersion": {
+      "const": "0.0.2"
+    },
+    "workspace": {
+      "type": "string",
+      "description": "The id in the workspace definition."
+    },
+    "instance": {
+      "type": "string",
+      "description": "Folder of the instance."
+    },
+    "definitionChanged": {
+      "type": "boolean",
+      "description": "Whether the definition has changed since the instance was created."
+    },
+    "repositories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "repository": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "reference",
+              "junction",
+              "clone",
+              "worktree",
+              null
+            ],
+            "description": "How the repository is used in this workspace. null: not bound."
+          },
+          "selection": {
+            "enum": [
+              "pinned",
+              "tracking",
+              null
+            ],
+            "description": "How the commit of a checkout that henri makes is chosen. null: another mode."
+          },
+          "state": {
+            "enum": [
+              "unbound",
+              "not-made",
+              "made",
+              "missing",
+              "invalid"
+            ],
+            "description": "unbound: only declared, no mode is stated. not-made: henri workspace update still has to make it. made: it is there and is what the binding says. missing: the existing clone that is needed, or the link, is not there. invalid: something else is there."
+          },
+          "owner": {
+            "enum": [
+              "developer",
+              "henri",
+              null
+            ],
+            "description": "henri: made by henri for this workspace, or still to be made. developer: made by anybody else, also if henri moves it. null: not bound, or not known."
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Of a worktree: the existing clone it shares its history with."
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Top folder of the checkout: the real one, also with the mode junction."
+          },
+          "link": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The junction through which the checkout appears in the workspace folder. null: there is none."
+          },
+          "inspected": {
+            "type": "boolean",
+            "description": "Whether Git could tell the state."
+          },
+          "fetched": {
+            "type": "boolean",
+            "description": "Whether the remote was asked just now."
+          },
+          "branch": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "null if inspected: no branch is checked out."
+          },
+          "commit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What is checked out. null if inspected: there is no commit yet."
+          },
+          "wantedCommit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "If pinned: the commit in the snapshot. Otherwise the commit the revision meant on the server at the last fetch. null: not known here."
+          },
+          "upstream": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "null: the branch follows no other branch."
+          },
+          "untracked": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "unstaged": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "staged": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "conflicts": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "ahead": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "behind": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "revision": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the definition wants."
+          },
+          "revisionMatches": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether that is checked out. If pinned: whether the commit of the snapshot is."
+          },
+          "members": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Folder of each member."
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "repository",
+          "mode",
+          "selection",
+          "state",
+          "owner",
+          "source",
+          "path",
+          "link",
+          "inspected",
+          "fetched",
+          "branch",
+          "commit",
+          "wantedCommit",
+          "upstream",
+          "untracked",
+          "unstaged",
+          "staged",
+          "conflicts",
+          "ahead",
+          "behind",
+          "revision",
+          "revisionMatches",
+          "members",
+          "problems"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "uncheckedMembers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Members outside Git, with their provider."
+    }
+  },
+  "required": [
+    "documentType",
+    "schemaVersion",
+    "workspace",
+    "instance",
+    "definitionChanged",
+    "repositories",
+    "uncheckedMembers"
+  ],
+  "additionalProperties": false
+}

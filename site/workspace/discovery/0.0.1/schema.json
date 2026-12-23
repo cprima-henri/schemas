@@ -1,0 +1,623 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cpmforge.de/workspace/discovery/0.0.1/schema.json",
+  "title": "henri workspace discover",
+  "description": "Printed by \"henri workspace discover --json\": what exists in the bound clones, with what is declared, inferred and observed kept apart.",
+  "type": "object",
+  "properties": {
+    "documentType": {
+      "const": "workspace-discovery"
+    },
+    "schemaVersion": {
+      "const": "0.0.1"
+    },
+    "workspace": {
+      "type": "string"
+    },
+    "instance": {
+      "type": "string",
+      "description": "Folder of the instance."
+    },
+    "inspectors": {
+      "type": "array",
+      "description": "The installed inspectors that were asked about projects.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "repositories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "repository": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "description": "The bound clone, a worktree."
+          },
+          "branch": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "null: no branch is checked out."
+          },
+          "commit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "otherWorktrees": {
+            "type": "array",
+            "description": "Observed: further worktrees of the same clone, and the clone itself if the bound checkout is one of its worktrees. They are not searched.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "branch": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "commit": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "owner": {
+                  "enum": [
+                    "developer",
+                    "henri"
+                  ],
+                  "description": "henri: made by henri, for whatever workspace."
+                },
+                "available": {
+                  "type": "boolean",
+                  "description": "Whether its folder is there. Git can still know a worktree whose folder is gone."
+                },
+                "usedBy": {
+                  "type": "array",
+                  "description": "The registered workspaces with a binding to it.",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "workspace": {
+                        "type": "string"
+                      },
+                      "instance": {
+                        "type": "string",
+                        "description": "Folder of the instance."
+                      }
+                    },
+                    "required": [
+                      "workspace",
+                      "instance"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "path",
+                "branch",
+                "commit",
+                "owner",
+                "available",
+                "usedBy"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "manifest": {
+            "type": "object",
+            "description": "The file .henri/manifest.json.",
+            "properties": {
+              "path": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "null: there is none."
+              },
+              "readable": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "null: there is none. true with a problem: it can be read but declares no targets."
+              },
+              "problem": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Why it gives no targets."
+              }
+            },
+            "required": [
+              "path",
+              "readable",
+              "problem"
+            ],
+            "additionalProperties": false
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "null: inferred, so nobody named it."
+                },
+                "ref": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Path in the repository; null: the declaration has none."
+                },
+                "status": {
+                  "enum": [
+                    "declared",
+                    "inferred"
+                  ]
+                },
+                "declaredBy": {
+                  "enum": [
+                    "repository",
+                    "workspace",
+                    null
+                  ],
+                  "description": "repository: its manifest. workspace: a member in the definition. null: inferred."
+                },
+                "problem": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Why it leads nowhere."
+                },
+                "operations": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "operation": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "enum": [
+                          "declared",
+                          "inferred"
+                        ],
+                        "description": "declared: the manifest lists the target for it."
+                      },
+                      "implementations": {
+                        "type": "array",
+                        "description": "What is there without being named. The first comes first.",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "toolchain": {
+                              "type": "string"
+                            },
+                            "from": {
+                              "enum": [
+                                "repository",
+                                "technology"
+                              ]
+                            },
+                            "script": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "description": "The script of the repository that is run; null: none."
+                            }
+                          },
+                          "required": [
+                            "toolchain",
+                            "from",
+                            "script"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "selected": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "toolchain": {
+                                "type": "string"
+                              },
+                              "from": {
+                                "enum": [
+                                  "configuration",
+                                  "repository",
+                                  "technology"
+                                ]
+                              },
+                              "script": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "description": "The script of the repository that is run; null: none."
+                              }
+                            },
+                            "required": [
+                              "toolchain",
+                              "from",
+                              "script"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ],
+                        "description": "What the command would use without --toolchain; null: nothing."
+                      },
+                      "requirements": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "met": {
+                              "type": [
+                                "boolean",
+                                "null"
+                              ],
+                              "description": "On this computer; null: henri cannot tell."
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "met"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "available": {
+                        "type": "boolean",
+                        "description": "Whether the command would start on this computer as it is."
+                      },
+                      "obstacle": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "operation",
+                      "status",
+                      "implementations",
+                      "selected",
+                      "requirements",
+                      "available",
+                      "obstacle"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "purpose": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "native": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "technology": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "null: not known."
+                        },
+                        "kind": {
+                          "type": "string"
+                        },
+                        "knownBy": {
+                          "enum": [
+                            "inspector",
+                            "file name",
+                            null
+                          ]
+                        }
+                      },
+                      "required": [
+                        "technology",
+                        "kind",
+                        "knownBy"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ],
+                  "description": "What the target is; null: it leads nowhere."
+                }
+              },
+              "required": [
+                "name",
+                "ref",
+                "status",
+                "declaredBy",
+                "problem",
+                "operations",
+                "purpose",
+                "native"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "artifacts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "targets": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "kind": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "format": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "deliveredAs": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "from": {
+                          "enum": [
+                            "manifest",
+                            "project"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "from"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ],
+                  "description": "null: the manifest does not say, and no inspector could tell."
+                },
+                "versionTagPrefix": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "intendedFor": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "problem": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "targets",
+                "kind",
+                "format",
+                "deliveredAs",
+                "versionTagPrefix",
+                "intendedFor",
+                "problem"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "observed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "purpose": {
+                  "enum": [
+                    "project",
+                    "documentation"
+                  ]
+                },
+                "found": {
+                  "type": "string",
+                  "description": "The file or folder it was recognised by."
+                },
+                "member": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The member that names this folder."
+                },
+                "project": {
+                  "description": "What the inspector of its technology says; null: no installed inspector knows it.",
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "technology": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "version": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "kind": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "dependencies": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "declared": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "restored": {
+                                  "enum": [
+                                    "reported",
+                                    "not-available",
+                                    "unusable"
+                                  ],
+                                  "description": "Whether the result of an earlier restore is there."
+                                }
+                              },
+                              "required": [
+                                "declared",
+                                "restored"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "problem": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "technology",
+                        "name",
+                        "version",
+                        "kind",
+                        "dependencies",
+                        "problem"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "path",
+                "purpose",
+                "found",
+                "member",
+                "project"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "repository",
+          "path",
+          "branch",
+          "commit",
+          "otherWorktrees",
+          "manifest",
+          "targets",
+          "artifacts",
+          "observed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "notBound": {
+      "type": "array",
+      "description": "Declared repositories without a clone; they were not searched.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notMade": {
+      "type": "array",
+      "description": "Bound, but henri workspace update has not made the checkout yet; they were not searched.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unusable": {
+      "type": "object",
+      "description": "Bound, but the checkout is missing or something else; with the reason. They were not searched.",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "documentType",
+    "schemaVersion",
+    "workspace",
+    "instance",
+    "inspectors",
+    "repositories",
+    "notBound",
+    "notMade",
+    "unusable"
+  ],
+  "additionalProperties": false
+}

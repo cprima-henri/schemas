@@ -34,9 +34,17 @@ Addresses have the form https://schemas.henri.cpmforge.de/<area>/<name>/<version
 ## Workspaces
 
 - [henri workspace documents](https://schemas.henri.cpmforge.de/workspace/documents/0.0.1/schema.json): The workspace definition and the workspace snapshot. Workspace storage origin and instance state remain external.
-- [henri workspace instance](https://schemas.henri.cpmforge.de/workspace/instance/0.0.1/schema.json): The file .henri/instance.json of a workspace instance. It holds what is true on one computer only: which definition the instance belongs to, and which checkout is used for each repository.
+- [henri workspace snapshot](https://schemas.henri.cpmforge.de/workspace/snapshot/0.0.2/schema.json): Written by "henri workspace freeze" beside the definition: one exact commit per repository, and where it came from. Replaces the snapshot in the workspace documents.
+- [henri workspace instance, version 0.0.2](https://schemas.henri.cpmforge.de/workspace/instance/0.0.2/schema.json): The file .henri/instance.json of a workspace instance. It holds what is true on one computer only: which definition the instance belongs to, and how each repository is used: by reference, through a junction, as a clone or as a Git worktree.
+- [henri workspace instance, version 0.0.1](https://schemas.henri.cpmforge.de/workspace/instance/0.0.1/schema.json): The file .henri/instance.json of a workspace instance. It holds what is true on one computer only: which definition the instance belongs to, and which checkout is used for each repository. Still read, no longer written.
 - [henri workspace list](https://schemas.henri.cpmforge.de/workspace/list/0.0.1/schema.json): Printed by "henri workspace list --json".
-- [henri workspace status](https://schemas.henri.cpmforge.de/workspace/status/0.0.1/schema.json): Printed by "henri workspace status --json". null always means "not known", never zero.
+- [henri workspace status, version 0.0.2](https://schemas.henri.cpmforge.de/workspace/status/0.0.2/schema.json): Printed by "henri workspace status --json", with mode, state, owner and wanted commit of each repository. null always means "not known", never zero.
+- [henri workspace status, version 0.0.1](https://schemas.henri.cpmforge.de/workspace/status/0.0.1/schema.json): Printed by "henri workspace status --json". null always means "not known", never zero. No longer printed.
+- [henri workspace discovery](https://schemas.henri.cpmforge.de/workspace/discovery/0.0.1/schema.json): Printed by "henri workspace discover --json": what exists in the bound clones, who says so, and which further worktrees there are.
+- [henri workspace resolution](https://schemas.henri.cpmforge.de/workspace/resolution/0.0.1/schema.json): Printed by "henri workspace resolve --json": which exact commit each repository of the definition means.
+- [henri workspace capture](https://schemas.henri.cpmforge.de/workspace/capture/0.0.1/schema.json): Written by "henri workspace capture" into .henri/capture.json: what was really checked out on this computer. Not a snapshot.
+- [henri workspace comparison](https://schemas.henri.cpmforge.de/workspace/comparison/0.0.1/schema.json): Printed by "henri workspace compare --json": how the clones, or the capture, differ from the snapshot.
+- [henri workspace context](https://schemas.henri.cpmforge.de/workspace/context/0.0.1/schema.json): What a script started by "henri workspace run" is told: the folders of all repositories and members of the workspace.
 
 ## Empirically inferred vendor schemas
 

@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cpmforge.de/workspace/context/0.0.1/schema.json",
+  "title": "henri workspace context",
+  "description": "What a script started by \"henri workspace run\" is told: the file named by HENRI_WORKSPACE_CONTEXT.",
+  "type": "object",
+  "properties": {
+    "documentType": {
+      "const": "workspace-context"
+    },
+    "schemaVersion": {
+      "const": "0.0.1"
+    },
+    "workspace": {
+      "type": "string",
+      "description": "The id in the workspace definition."
+    },
+    "instanceId": {
+      "type": "string"
+    },
+    "instance": {
+      "type": "string",
+      "description": "Folder of the instance."
+    },
+    "definition": {
+      "type": "string",
+      "description": "File of the workspace definition."
+    },
+    "repositories": {
+      "type": "object",
+      "description": "Every repository of the definition.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "enum": [
+              "reference",
+              "junction",
+              "clone",
+              "worktree",
+              null
+            ],
+            "description": "null: the repository is not bound."
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Folder of the checkout. A clone or worktree need not be made yet."
+          },
+          "link": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Of a junction: the same folder, seen from the instance."
+          }
+        },
+        "required": [
+          "mode",
+          "path",
+          "link"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "members": {
+      "type": "object",
+      "description": "Every member of the definition.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Its folder; null: its repository is not bound, or henri cannot resolve the provider. Need not exist."
+          }
+        },
+        "required": [
+          "purpose",
+          "path"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "documentType",
+    "schemaVersion",
+    "workspace",
+    "instanceId",
+    "instance",
+    "definition",
+    "repositories",
+    "members"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cpmforge.de/workspace/instance/0.0.2/schema.json",
+  "title": "henri workspace instance (version 0.0.2)",
+  "description": "The file .henri/instance.json of a workspace instance. It holds what is true on one computer only: which definition the instance belongs to, and which checkout is used for each repository. The portable definition has its own schema.",
+  "$ref": "#/$defs/workspaceInstance",
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "repositoryIdentity": {
+      "type": "string",
+      "description": "Canonical host/path identity, not a fetch URL. GitHub identities use lower-case owner and repository, without .git. Other hosts retain path case until a host policy is decided.",
+      "pattern": "^[a-z0-9][a-z0-9.-]*(?::[0-9]+)?/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$",
+      "allOf": [
+        {
+          "not": {
+            "pattern": "\\.[gG][iI][tT]$"
+          }
+        },
+        {
+          "not": {
+            "pattern": "(?:^|/)\\.{1,2}(?:/|$)"
+          }
+        },
+        {
+          "if": {
+            "pattern": "^github\\.com/"
+          },
+          "then": {
+            "pattern": "^github\\.com/[a-z0-9._-]+/[a-z0-9._-]+$"
+          }
+        }
+      ]
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "absolutePath": {
+      "type": "string",
+      "description": "Absolute path on this computer: with a drive letter, a network share, or from the root.",
+      "pattern": "^(?:[A-Za-z]:[\\\\/]|\\\\\\\\|/)"
+    },
+    "definitionPointer": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "const": "filesystem"
+        },
+        "path": {
+          "$ref": "#/$defs/absolutePath"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256",
+          "description": "Checksum of the definition the instance was created from, computed as in the workspace snapshot."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "path",
+        "sha256"
+      ]
+    },
+    "binding": {
+      "type": "object",
+      "description": "How a repository is used in this workspace. Exactly one mode; henri never chooses another one by itself.",
+      "properties": {
+        "mode": {
+          "enum": [
+            "reference",
+            "junction",
+            "clone",
+            "worktree"
+          ],
+          "description": "reference: an existing clone, used by its path; nothing appears in the workspace folder. junction: an existing clone that also appears in the workspace folder, through a directory junction; the files are the same ones. Windows only. henri changes the clone in neither of these modes. clone: a clone of its own in the workspace folder, made and moved by henri workspace update. worktree: a further checkout of an existing clone in the workspace folder, made and moved by henri workspace update; files, index and HEAD are its own, the history is shared."
+        },
+        "path": {
+          "$ref": "#/$defs/absolutePath",
+          "description": "Top folder of the existing clone. Not with the modes clone and worktree, whose place follows from the alias."
+        },
+        "alias": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?$",
+          "description": "Name in the workspace folder: of the junction, or of the clone or worktree henri makes. Unique in the instance, without regard to upper and lower case."
+        },
+        "revision": {
+          "enum": [
+            "pinned",
+            "tracking"
+          ],
+          "description": "Only with the modes clone and worktree. pinned: the commit in the snapshot. tracking: what the revision in the definition means on the server when update runs."
+        },
+        "source": {
+          "$ref": "#/$defs/absolutePath",
+          "description": "Only with the mode worktree. Top folder of the existing clone that provides the history. henri writes into it only what Git needs for the worktree: its entry, downloaded commits and tags, what is known of the server's branches, and a branch of its own."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "mode"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "reference"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "alias": false,
+              "revision": false,
+              "source": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "junction"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "path",
+              "alias"
+            ],
+            "properties": {
+              "revision": false,
+              "source": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "clone"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "alias",
+              "revision"
+            ],
+            "properties": {
+              "path": false,
+              "source": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "worktree"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "source",
+              "alias",
+              "revision"
+            ],
+            "properties": {
+              "path": false
+            }
+          }
+        }
+      ]
+    },
+    "workspaceInstance": {
+      "type": "object",
+      "properties": {
+        "documentType": {
+          "const": "workspace-instance"
+        },
+        "schemaVersion": {
+          "const": "0.0.2"
+        },
+        "instanceId": {
+          "type": "string",
+          "description": "UUID, given by henri workspace init.",
+          "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+        },
+        "workspaceId": {
+          "$ref": "#/$defs/identifier",
+          "description": "The id in the workspace definition."
+        },
+        "definition": {
+          "$ref": "#/$defs/definitionPointer"
+        },
+        "bindings": {
+          "type": "object",
+          "description": "One checkout per repository of the definition. All members in a repository inherit its binding.",
+          "propertyNames": {
+            "$ref": "#/$defs/repositoryIdentity"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/binding"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "documentType",
+        "schemaVersion",
+        "instanceId",
+        "workspaceId",
+        "definition"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "documentType": "workspace-instance",
+      "schemaVersion": "0.0.2",
+      "instanceId": "123e4567-e89b-42d3-a456-426614174000",
+      "workspaceId": "invoice-dev",
+      "definition": {
+        "provider": "filesystem",
+        "path": "D:/workspaces/invoice-dev.json",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "bindings": {
+        "github.com/example/invoice": {
+          "mode": "reference",
+          "path": "D:/clones/invoice"
+        },
+        "github.com/example/common": {
+          "mode": "junction",
+          "path": "D:/clones/common",
+          "alias": "common"
+        },
+        "github.com/example/tools": {
+          "mode": "clone",
+          "alias": "tools",
+          "revision": "pinned"
+        },
+        "github.com/example/reports": {
+          "mode": "worktree",
+          "source": "D:/clones/reports",
+          "alias": "reports",
+          "revision": "tracking"
+        }
+      }
+    }
+  ]
+}

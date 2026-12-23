@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cpmforge.de/workspace/resolution/0.0.1/schema.json",
+  "title": "henri workspace resolve",
+  "description": "Printed by \"henri workspace resolve --json\".",
+  "type": "object",
+  "properties": {
+    "documentType": {
+      "const": "workspace-resolution"
+    },
+    "schemaVersion": {
+      "const": "0.0.1"
+    },
+    "workspace": {
+      "type": "string",
+      "description": "The id in the workspace definition."
+    },
+    "definition": {
+      "type": "string",
+      "description": "Path of the workspace definition."
+    },
+    "complete": {
+      "type": "boolean",
+      "description": "Whether everything is resolved, so that a snapshot can be written."
+    },
+    "repositories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "repository": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string",
+            "description": "The branch, tag or commit in the definition."
+          },
+          "commit": {
+            "type": ["string", "null"],
+            "description": "null: not resolved."
+          },
+          "resolvedFrom": {
+            "enum": ["remote", "local", "definition", null],
+            "description": "As in the workspace snapshot."
+          },
+          "cloneCommit": {
+            "type": ["string", "null"],
+            "description": "What is checked out in the bound clone or worktree, on whatever branch. null: nothing, or not known."
+          },
+          "problem": {
+            "type": ["string", "null"]
+          }
+        },
+        "additionalProperties": false,
+        "required": ["repository", "revision", "commit", "resolvedFrom", "cloneCommit", "problem"]
+      }
+    },
+    "unresolvedMembers": {
+      "type": "object",
+      "description": "Members outside Git, with their provider. henri cannot resolve them yet.",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": ["documentType", "schemaVersion", "workspace", "definition", "complete", "repositories", "unresolvedMembers"]
+}

@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cpmforge.de/workspace/capture/0.0.1/schema.json",
+  "title": "henri workspace capture",
+  "description": "Written by \"henri workspace capture\" into .henri/capture.json of the workspace instance: what was really checked out there. Not a snapshot.",
+  "$ref": "#/$defs/workspaceCapture",
+  "$defs": {
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "workspaceCapture": {
+      "type": "object",
+      "properties": {
+        "documentType": {
+          "const": "workspace-capture"
+        },
+        "schemaVersion": {
+          "const": "0.0.1"
+        },
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id in the workspace definition."
+        },
+        "instanceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "definitionSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Of the definition at that time, after replacing CRLF by LF."
+        },
+        "repositories": {
+          "type": "object",
+          "description": "Every repository of the definition, by its identity.",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "revision": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The branch, tag or commit in the definition. The commit below need not belong to it."
+              },
+              "commit": {
+                "type": "string",
+                "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+                "description": "The commit that was checked out (HEAD). It does not contain uncommitted changes."
+              },
+              "branch": {
+                "type": ["string", "null"],
+                "description": "null: no branch was checked out (detached HEAD)."
+              },
+              "uncommitted": {
+                "type": "object",
+                "description": "Number of files that were not part of the commit. Their content is not captured. A new folder counts as one; files with conflicts also count as unstaged.",
+                "properties": {
+                  "staged": { "$ref": "#/$defs/count" },
+                  "unstaged": { "$ref": "#/$defs/count" },
+                  "untracked": { "$ref": "#/$defs/count" },
+                  "conflicts": { "$ref": "#/$defs/count" }
+                },
+                "additionalProperties": false,
+                "required": ["staged", "unstaged", "untracked", "conflicts"]
+              },
+              "remote": {
+                "enum": ["present", "absent", "unknown"],
+                "description": "present: a branch or tag of the server contained the commit. absent: none did. unknown: the server did not answer, or has commits this clone does not know."
+              }
+            },
+            "additionalProperties": false,
+            "required": ["revision", "commit", "branch", "uncommitted", "remote"]
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": ["documentType", "schemaVersion", "workspaceId", "instanceId", "definitionSha256", "repositories"]
+    }
+  }
+}

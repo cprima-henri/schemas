@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cpmforge.de/workspace/comparison/0.0.1/schema.json",
+  "title": "henri workspace compare",
+  "description": "Printed by \"henri workspace compare --json\".",
+  "type": "object",
+  "properties": {
+    "documentType": {
+      "const": "workspace-comparison"
+    },
+    "schemaVersion": {
+      "const": "0.0.1"
+    },
+    "workspace": {
+      "type": "string",
+      "description": "The id in the workspace definition."
+    },
+    "snapshot": {
+      "type": "string",
+      "description": "Path of the snapshot."
+    },
+    "comparedWith": {
+      "enum": ["clones", "capture"],
+      "description": "The clones as they are now, or the last capture."
+    },
+    "definitionChanged": {
+      "type": "boolean",
+      "description": "Whether the definition has changed since the snapshot was made."
+    },
+    "same": {
+      "type": "boolean",
+      "description": "Every repository is on the commit of the snapshot and has no uncommitted changes."
+    },
+    "repositories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "repository": {
+            "type": "string"
+          },
+          "relation": {
+            "enum": ["same", "ahead", "behind", "diverged", "different", "missing", "extra"],
+            "description": "Of the commits. different: they differ, and the clone does not have both. missing: there is nothing to compare with the snapshot. extra: not in the snapshot."
+          },
+          "snapshotCommit": {
+            "type": ["string", "null"]
+          },
+          "actualCommit": {
+            "type": ["string", "null"]
+          },
+          "ahead": {
+            "type": ["integer", "null"],
+            "description": "Commits that the snapshot does not have. null: not known."
+          },
+          "behind": {
+            "type": ["integer", "null"],
+            "description": "Commits that only the snapshot has. null: not known."
+          },
+          "uncommitted": {
+            "type": ["object", "null"],
+            "description": "Number of files, as in the capture.",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "problem": {
+            "type": ["string", "null"]
+          }
+        },
+        "additionalProperties": false,
+        "required": ["repository", "relation", "snapshotCommit", "actualCommit", "ahead", "behind", "uncommitted", "problem"]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": ["documentType", "schemaVersion", "workspace", "snapshot", "comparedWith", "definitionChanged", "same", "repositories"]
+}

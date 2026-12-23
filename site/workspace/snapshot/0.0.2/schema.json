@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.henri.cpmforge.de/workspace/snapshot/0.0.2/schema.json",
+  "title": "henri workspace snapshot",
+  "description": "Written by \"henri workspace freeze\" beside the workspace definition: dev.json has dev.snapshot.json. Names an exact commit for every repository of the definition. Version 0.0.1 is part of workspace/documents/0.0.1.",
+  "$ref": "#/$defs/workspaceSnapshot",
+  "$defs": {
+    "workspaceSnapshot": {
+      "type": "object",
+      "properties": {
+        "documentType": {
+          "const": "workspace-snapshot"
+        },
+        "schemaVersion": {
+          "const": "0.0.2"
+        },
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id in the workspace definition."
+        },
+        "definitionSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Of the definition the snapshot was made from, after replacing CRLF by LF."
+        },
+        "repositories": {
+          "type": "object",
+          "description": "Every repository of the definition, by its identity.",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "revision": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The branch, tag or commit in the definition."
+              },
+              "commit": {
+                "type": "string",
+                "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+              },
+              "resolvedFrom": {
+                "enum": ["remote", "local", "definition"],
+                "description": "remote: the server gave this commit. local: it was checked out in a clone or worktree on the computer, and the user asked for it; whether any server has the commit is not established. definition: the definition itself names the commit; it was not looked up."
+              }
+            },
+            "additionalProperties": false,
+            "required": ["revision", "commit", "resolvedFrom"]
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": ["documentType", "schemaVersion", "workspaceId", "definitionSha256", "repositories"]
+    }
+  }
+}
