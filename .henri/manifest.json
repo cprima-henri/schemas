@@ -1,0 +1,11 @@
+{
+  "$schema": "https://schemas.henri.cpmforge.de/repository/manifest/0.0.1/schema.json",
+  "documentType": "repository-manifest",
+  "schemaVersion": "0.0.1",
+  "projects": {
+    "site": { "path": "site", "purpose": "schemas" },
+    "registry-tool": { "nativeManifest": "registry.py", "purpose": "tooling" },
+    "workflows": { "path": ".github/workflows", "purpose": "automation" }
+  },
+  "artifacts": {}
+}
